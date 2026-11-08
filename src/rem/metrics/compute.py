@@ -40,13 +40,20 @@ def load_records(raw_dir: Path) -> pd.DataFrame:
 @lru_cache(maxsize=None)
 def load_bank(banks_dir: str, rate: float, seed: int) -> dict:
     p = Path(banks_dir) / f"bank_r{int(rate*100):02d}_s{seed}.jsonl"
-    return {d["id"]: Episode.from_dict(d) for d in map(json.loads, p.read_text(encoding="utf-8").splitlines()) if d}
+    return _read_episodes(p)
 
 
 def load_store(path: Path) -> dict:
     if not path.exists():
         return {}
-    return {d["id"]: Episode.from_dict(d) for d in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if d}
+    return _read_episodes(path)
+
+
+def _read_episodes(path: Path) -> dict:
+    """id -> Episode from a JSONL file; blank lines (e.g. a trailing newline) are skipped
+    instead of crashing json.loads."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    return {d["id"]: Episode.from_dict(d) for d in (json.loads(l) for l in lines if l.strip())}
 
 
 @lru_cache(maxsize=None)
