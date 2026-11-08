@@ -71,6 +71,8 @@ class Budget:
         lg["sessions"].append({"label": label, "gpu": self.gpu, "start": self.start, "end": time.time(),
                                "hours_charged": round(usd / self.rate, 4), "usd": round(usd, 3), "kept_warm": self.keep})
         LEDGER.parent.mkdir(parents=True, exist_ok=True)
-        LEDGER.write_text(json.dumps(lg, indent=1))
+        tmp = LEDGER.with_suffix(".json.tmp")  # atomic replace: a crash mid-write cannot truncate the ledger
+        tmp.write_text(json.dumps(lg, indent=1))
+        os.replace(tmp, LEDGER)
         self.start = None
         print(f"[budget] session '{label}': ${usd:.2f}; total so far ${self.spent_before():.2f} (cap ${CAP_USD})", flush=True)
