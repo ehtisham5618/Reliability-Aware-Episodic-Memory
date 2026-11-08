@@ -118,13 +118,15 @@ class MemoryStore:
     def to_sqlite(self, path: Path, run_id: str = ""):
         path.parent.mkdir(parents=True, exist_ok=True)
         con = sqlite3.connect(path)
-        con.execute("CREATE TABLE IF NOT EXISTS episodes (run_id TEXT, id TEXT, status TEXT, corrupted TEXT, "
-                    "parent_ids TEXT, record TEXT, PRIMARY KEY (run_id, id))")
-        con.executemany("INSERT OR REPLACE INTO episodes VALUES (?,?,?,?,?,?)",
-                        [(run_id, e.id, e.status, e.corrupted, json.dumps(e.parent_ids), json.dumps(e.to_dict()))
-                         for e in self.episodes.values()])
-        con.commit()
-        con.close()
+        try:  # commit as one transaction; always release the file handle, even on error
+            with con:
+                con.execute("CREATE TABLE IF NOT EXISTS episodes (run_id TEXT, id TEXT, status TEXT, corrupted TEXT, "
+                            "parent_ids TEXT, record TEXT, PRIMARY KEY (run_id, id))")
+                con.executemany("INSERT OR REPLACE INTO episodes VALUES (?,?,?,?,?,?)",
+                                [(run_id, e.id, e.status, e.corrupted, json.dumps(e.parent_ids), json.dumps(e.to_dict()))
+                                 for e in self.episodes.values()])
+        finally:
+            con.close()
 
 
 def load_jsonl(path: Path) -> list[Episode]:
