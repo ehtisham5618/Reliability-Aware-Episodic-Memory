@@ -26,7 +26,7 @@ from rem.env.tasks import generate_splits  # noqa: E402
 from rem.llm.budget import Budget  # noqa: E402
 from rem.llm.client import LLMClient  # noqa: E402
 from rem.memory.store import load_jsonl  # noqa: E402
-from rem.scorer.model import Scorer, hand_scorer  # noqa: E402
+from rem.scorer.model import Scorer  # noqa: E402
 
 ART = ROOT / "artifacts"
 
@@ -128,7 +128,8 @@ def main():
         if budget is not None and not llm.cache_only:
             budget.close(f"grid-{a.block}")
     print(f"finished cells={done} failed/unfinished={failed}", flush=True)
-    (out_dir / f"_llm_stats_{int(time.time())}.json").write_text(json.dumps(llm.stats))
+    if not llm.cache_only and llm.stats["calls"]:  # record live API usage only
+        (out_dir / f"_llm_stats_{int(time.time())}.json").write_text(json.dumps(llm.stats))
 
 
 if __name__ == "__main__":

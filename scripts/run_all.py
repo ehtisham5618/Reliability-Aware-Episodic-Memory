@@ -4,7 +4,8 @@
   python scripts/run_all.py                # live: deploys the Modal vLLM server, runs missing cells, stops the server
 
 Steps: tests -> bank build -> scorer training/freeze -> main grid -> ablations -> Groq cross-check -> analysis.
-Finished cells are skipped (resumable)."""
+Finished steps and cells are skipped (resumable), so a cache-only run leaves the committed results untouched.
+The Groq cross-check is only partially cached (free-tier limit), so it runs only in live mode."""
 from __future__ import annotations
 
 import argparse
@@ -41,13 +42,13 @@ def main():
         load_dotenv(ROOT / ".env")
         env.update({k: v for k, v in os.environ.items() if k.startswith("REM_")})
     try:
-        if not (ROOT / "results" / "banks" / "clean_bank.jsonl").exists() or a.cache_only:
+        if not (ROOT / "results" / "banks" / "clean_bank.jsonl").exists():
             sh([PY, "scripts/build_bank.py", "--backend", "vllm"], env)
         if not (ROOT / "artifacts" / "FROZEN.json").exists():
             sh([PY, "scripts/train_scorer.py", "--confirm"], env)
         sh([PY, "scripts/run_experiments.py", "--block", "main"], env)
         sh([PY, "scripts/run_experiments.py", "--block", "ablation"], env)
-        if not a.skip_crosscheck and (ROOT / "results" / "raw" / "crosscheck").exists():
+        if not a.skip_crosscheck and not a.cache_only:
             sh([PY, "scripts/run_experiments.py", "--block", "crosscheck", "--backend", "groq", "--cell-workers", "2",
                 "--task-workers", "2"], env)
         sh([PY, "scripts/analyze.py"], env)
