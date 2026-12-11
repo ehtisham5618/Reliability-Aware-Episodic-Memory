@@ -93,7 +93,7 @@ modal app stop -y rem-vllm
 The cache is 422 MB, which is too big for git. It is attached to the GitHub release **v1.0-results** as gzip files:
 
 ```bash
-gh release download v1.0-results -R ehtisham5618/reliability-aware-episodic-memory -D cache
+gh release download v1.0-results -R ehtisham5618/Reliability-Aware-Episodic-Memory -D cache
 python -c "import gzip,shutil;[shutil.copyfileobj(gzip.open(f'cache/{n}.gz','rb'),open(f'cache/{n}','wb')) for n in ('llm_cache.sqlite','embeddings.json')]"
 python scripts/run_all.py --cache-only
 ```
