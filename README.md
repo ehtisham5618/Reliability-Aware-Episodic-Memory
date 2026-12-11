@@ -13,8 +13,14 @@ Before an agent reuses a past episode, it scores that episode on six reliability
 
 A policy then decides whether to use, verify, revise or reject the memory. Revise only happens when there is new evidence. Rejected memories are flagged and kept as failure records. They are never deleted.
 
-* Experiment plan: [PLAN.md](PLAN.md)
-* Results: [RESULTS.md](RESULTS.md)
+## Documents
+
+| Document | What it is |
+|---|---|
+| [Research paper (PDF)](Research_Paper_Reliability-Aware_Episodic_Memory_for_LLM_Agents.pdf) | IEEE-format paper: method, experiments, results and limitations |
+| [Project guide (PDF)](Project_Guide_Full_Explanation_and_QA.pdf) | Plain-language walkthrough of the whole project, with a results summary and answers to common questions. Rebuilt from the logged results by `scripts/make_project_guide.py`. |
+| [RESULTS.md](RESULTS.md) | Full results with all tables, generated from the raw logs |
+| [PLAN.md](PLAN.md) | The approved experiment plan and its deviations log |
 
 ## Repository layout
 

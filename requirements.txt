@@ -11,3 +11,4 @@ python-dotenv>=1.0
 pytest>=8.0
 tqdm>=4.66
 tabulate>=0.9
+reportlab>=4.0   # only for scripts/make_project_guide.py
