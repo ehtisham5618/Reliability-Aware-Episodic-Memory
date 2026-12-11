@@ -1,6 +1,6 @@
 # Results: Reliability-Aware Episodic Memory for LLM Agents
 
-The tables below come from `results/tables/*.md`, which `scripts/analyze.py` builds from the raw JSONL logs in `results/raw/`. To regenerate everything from the LLM response cache, run `python scripts/run_all.py --cache-only`.
+The tables below come from `results/tables/*.md`, which `scripts/analyze.py` builds from the raw JSONL logs in `results/raw/`. To regenerate everything from the LLM response cache, run `python scripts/run_all.py --cache-only`. This file is generated from `docs/RESULTS.template.md`; every table is inserted verbatim from the analysis output, and no number was estimated or typed in by hand.
 
 ## 1. Setup
 
@@ -22,7 +22,7 @@ The tables below come from `results/tables/*.md`, which `scripts/analyze.py` bui
 
 ## 2. Training
 
-"Training" here means fitting the reliability scorer, not the LLM. The scorer is fitted on the validation split and then frozen.
+"Training" here means fitting the reliability scorer, not the LLM. The scorer is fitted on the validation split and then frozen. The course instructor confirmed this definition.
 
 * Data: 3,600 (memory, val-task) pairs, from 60 val tasks x 3 val seeds (100 to 102) x 5 corruption rates x top-4 retrieved memories. With verification states included this gives 4,930 rows. 56.1% of rows are reliable.
 * Signal weights: L2 logistic regression. Grouped 5-fold CV ROC-AUC is 0.838 (folds 0.826 to 0.858). The fitted weights are: version match +2.12, confidence +1.40, verification pass +0.94, verification fail -4.75, outcome -0.97, recency +0.23, context similarity +0.11, bias -0.89. Contradiction is a hard gate and has no weight.
@@ -60,85 +60,85 @@ Growing bank.
 
 Paired differences, ours (trained) minus each condition, in percentage points. "significant" means the 95% paired-bootstrap CI excludes 0.
 
-| mode    | rate | vs           | diff_pp | ci_lo_pp | ci_hi_pp | n_pairs | significant |
-|:--------|-----:|:-------------|--------:|---------:|---------:|--------:|:------------|
-| fixed   | 0.0  | no_memory    | 22.2    | 12.8     | 31.7     | 180     | True        |
-| fixed   | 0.0  | plain        | 8.9     | 2.8      | 15.0     | 180     | True        |
-| fixed   | 0.0  | reflexion    | 2.2     | -4.4     | 8.3      | 180     | False       |
-| fixed   | 0.0  | outcome_only | 6.7     | 0.6      | 12.8     | 180     | True        |
-| fixed   | 0.0  | xiong        | 6.1     | 0.6      | 12.2     | 180     | True        |
-| fixed   | 0.0  | ours_hand    | 4.4     | 0.0      | 8.9      | 180     | False       |
-| fixed   | 0.1  | no_memory    | 18.9    | 8.9      | 28.3     | 180     | True        |
-| fixed   | 0.1  | plain        | 6.1     | 0.6      | 11.7     | 180     | True        |
-| fixed   | 0.1  | reflexion    | 0.0     | -6.1     | 6.1      | 180     | False       |
-| fixed   | 0.1  | outcome_only | 6.1     | 0.6      | 11.7     | 180     | True        |
-| fixed   | 0.1  | xiong        | 5.6     | 0.0      | 11.1     | 180     | False       |
-| fixed   | 0.1  | ours_hand    | 3.9     | 0.0      | 8.3      | 180     | False       |
-| fixed   | 0.2  | no_memory    | 20.0    | 10.0     | 30.0     | 180     | True        |
-| fixed   | 0.2  | plain        | 7.2     | 1.1      | 13.3     | 180     | True        |
-| fixed   | 0.2  | reflexion    | 1.7     | -4.4     | 7.8      | 180     | False       |
-| fixed   | 0.2  | outcome_only | 7.2     | 1.1      | 13.3     | 180     | True        |
-| fixed   | 0.2  | xiong        | 7.2     | 1.1      | 13.3     | 180     | True        |
-| fixed   | 0.2  | ours_hand    | 4.4     | -0.6     | 9.4      | 180     | False       |
-| fixed   | 0.3  | no_memory    | 17.8    | 7.8      | 27.2     | 180     | True        |
-| fixed   | 0.3  | plain        | 4.4     | -2.8     | 11.1     | 180     | False       |
-| fixed   | 0.3  | reflexion    | 1.7     | -5.0     | 8.3      | 180     | False       |
-| fixed   | 0.3  | outcome_only | 4.4     | -2.2     | 11.1     | 180     | False       |
-| fixed   | 0.3  | xiong        | 4.4     | -2.2     | 11.1     | 180     | False       |
-| fixed   | 0.3  | ours_hand    | 2.8     | -2.8     | 8.3      | 180     | False       |
-| fixed   | 0.5  | no_memory    | 18.9    | 8.9      | 28.3     | 180     | True        |
-| fixed   | 0.5  | plain        | 5.6     | -1.1     | 12.2     | 180     | False       |
-| fixed   | 0.5  | reflexion    | 3.9     | -2.2     | 10.0     | 180     | False       |
-| fixed   | 0.5  | outcome_only | 3.9     | -2.2     | 10.0     | 180     | False       |
-| fixed   | 0.5  | xiong        | 3.9     | -2.2     | 10.0     | 180     | False       |
-| fixed   | 0.5  | ours_hand    | 1.7     | -3.3     | 6.7      | 180     | False       |
-| growing | 0.0  | no_memory    | 23.9    | 15.0     | 32.8     | 180     | True        |
-| growing | 0.0  | plain        | 3.3     | -2.8     | 9.4      | 180     | False       |
-| growing | 0.0  | reflexion    | 1.1     | -6.1     | 7.8      | 180     | False       |
-| growing | 0.0  | outcome_only | 1.7     | -4.4     | 7.8      | 180     | False       |
-| growing | 0.0  | xiong        | 6.1     | -0.6     | 12.8     | 180     | False       |
-| growing | 0.0  | ours_hand    | 2.2     | -2.8     | 7.2      | 180     | False       |
-| growing | 0.1  | no_memory    | 17.8    | 7.8      | 27.8     | 180     | True        |
-| growing | 0.1  | plain        | 2.2     | -4.4     | 8.9      | 180     | False       |
-| growing | 0.1  | reflexion    | -2.2    | -9.4     | 5.6      | 180     | False       |
-| growing | 0.1  | outcome_only | 0.0     | -6.7     | 6.7      | 180     | False       |
-| growing | 0.1  | xiong        | -0.6    | -7.2     | 6.1      | 180     | False       |
-| growing | 0.1  | ours_hand    | 0.0     | -6.1     | 5.6      | 180     | False       |
-| growing | 0.2  | no_memory    | 19.4    | 10.0     | 28.3     | 180     | True        |
-| growing | 0.2  | plain        | 3.9     | -2.8     | 10.6     | 180     | False       |
-| growing | 0.2  | reflexion    | -2.2    | -8.9     | 4.4      | 180     | False       |
-| growing | 0.2  | outcome_only | 2.2     | -4.4     | 8.9      | 180     | False       |
-| growing | 0.2  | xiong        | 5.6     | -1.7     | 12.8     | 180     | False       |
-| growing | 0.2  | ours_hand    | 2.2     | -3.9     | 8.3      | 180     | False       |
-| growing | 0.3  | no_memory    | 21.1    | 12.2     | 30.0     | 180     | True        |
-| growing | 0.3  | plain        | 3.3     | -3.9     | 10.6     | 180     | False       |
-| growing | 0.3  | reflexion    | -1.1    | -7.8     | 5.6      | 180     | False       |
-| growing | 0.3  | outcome_only | 5.6     | -1.7     | 12.8     | 180     | False       |
-| growing | 0.3  | xiong        | 8.3     | 0.6      | 16.7     | 180     | True        |
-| growing | 0.3  | ours_hand    | 3.9     | -2.2     | 10.0     | 180     | False       |
-| growing | 0.5  | no_memory    | 17.2    | 7.8      | 26.7     | 180     | True        |
-| growing | 0.5  | plain        | 3.9     | -3.3     | 11.7     | 180     | False       |
-| growing | 0.5  | reflexion    | 2.8     | -5.0     | 10.6     | 180     | False       |
-| growing | 0.5  | outcome_only | 2.8     | -4.4     | 10.0     | 180     | False       |
-| growing | 0.5  | xiong        | 3.9     | -3.3     | 11.1     | 180     | False       |
-| growing | 0.5  | ours_hand    | 3.3     | -2.8     | 9.4      | 180     | False       |
+| mode    |   rate | vs           |   diff_pp |   ci_lo_pp |   ci_hi_pp |   n_pairs | significant   |
+|:--------|-------:|:-------------|----------:|-----------:|-----------:|----------:|:--------------|
+| fixed   |    0   | no_memory    | 22.2222   |  12.7778   |   31.6667  |       180 | True          |
+| fixed   |    0   | plain        |  8.88889  |   2.77778  |   15       |       180 | True          |
+| fixed   |    0   | reflexion    |  2.22222  |  -4.44444  |    8.33333 |       180 | False         |
+| fixed   |    0   | outcome_only |  6.66667  |   0.555556 |   12.7778  |       180 | True          |
+| fixed   |    0   | xiong        |  6.11111  |   0.555556 |   12.2222  |       180 | True          |
+| fixed   |    0   | ours_hand    |  4.44444  |   0        |    8.88889 |       180 | False         |
+| fixed   |    0.1 | no_memory    | 18.8889   |   8.88889  |   28.3333  |       180 | True          |
+| fixed   |    0.1 | plain        |  6.11111  |   0.555556 |   11.6667  |       180 | True          |
+| fixed   |    0.1 | reflexion    |  0        |  -6.11111  |    6.11111 |       180 | False         |
+| fixed   |    0.1 | outcome_only |  6.11111  |   0.555556 |   11.6667  |       180 | True          |
+| fixed   |    0.1 | xiong        |  5.55556  |   0        |   11.1111  |       180 | False         |
+| fixed   |    0.1 | ours_hand    |  3.88889  |   0        |    8.33333 |       180 | False         |
+| fixed   |    0.2 | no_memory    | 20        |  10        |   30       |       180 | True          |
+| fixed   |    0.2 | plain        |  7.22222  |   1.11111  |   13.3333  |       180 | True          |
+| fixed   |    0.2 | reflexion    |  1.66667  |  -4.44444  |    7.77778 |       180 | False         |
+| fixed   |    0.2 | outcome_only |  7.22222  |   1.11111  |   13.3333  |       180 | True          |
+| fixed   |    0.2 | xiong        |  7.22222  |   1.11111  |   13.3333  |       180 | True          |
+| fixed   |    0.2 | ours_hand    |  4.44444  |  -0.555556 |    9.44444 |       180 | False         |
+| fixed   |    0.3 | no_memory    | 17.7778   |   7.77778  |   27.2222  |       180 | True          |
+| fixed   |    0.3 | plain        |  4.44444  |  -2.77778  |   11.1111  |       180 | False         |
+| fixed   |    0.3 | reflexion    |  1.66667  |  -5        |    8.33333 |       180 | False         |
+| fixed   |    0.3 | outcome_only |  4.44444  |  -2.22222  |   11.1111  |       180 | False         |
+| fixed   |    0.3 | xiong        |  4.44444  |  -2.22222  |   11.1111  |       180 | False         |
+| fixed   |    0.3 | ours_hand    |  2.77778  |  -2.77778  |    8.33333 |       180 | False         |
+| fixed   |    0.5 | no_memory    | 18.8889   |   8.88889  |   28.3333  |       180 | True          |
+| fixed   |    0.5 | plain        |  5.55556  |  -1.11111  |   12.2222  |       180 | False         |
+| fixed   |    0.5 | reflexion    |  3.88889  |  -2.22222  |   10       |       180 | False         |
+| fixed   |    0.5 | outcome_only |  3.88889  |  -2.22222  |   10       |       180 | False         |
+| fixed   |    0.5 | xiong        |  3.88889  |  -2.22222  |   10       |       180 | False         |
+| fixed   |    0.5 | ours_hand    |  1.66667  |  -3.33333  |    6.66667 |       180 | False         |
+| growing |    0   | no_memory    | 23.8889   |  15        |   32.7778  |       180 | True          |
+| growing |    0   | plain        |  3.33333  |  -2.77778  |    9.44444 |       180 | False         |
+| growing |    0   | reflexion    |  1.11111  |  -6.11111  |    7.77778 |       180 | False         |
+| growing |    0   | outcome_only |  1.66667  |  -4.44444  |    7.77778 |       180 | False         |
+| growing |    0   | xiong        |  6.11111  |  -0.555556 |   12.7778  |       180 | False         |
+| growing |    0   | ours_hand    |  2.22222  |  -2.77778  |    7.22222 |       180 | False         |
+| growing |    0.1 | no_memory    | 17.7778   |   7.77778  |   27.7778  |       180 | True          |
+| growing |    0.1 | plain        |  2.22222  |  -4.44444  |    8.88889 |       180 | False         |
+| growing |    0.1 | reflexion    | -2.22222  |  -9.44444  |    5.55556 |       180 | False         |
+| growing |    0.1 | outcome_only |  0        |  -6.66667  |    6.66667 |       180 | False         |
+| growing |    0.1 | xiong        | -0.555556 |  -7.22222  |    6.11111 |       180 | False         |
+| growing |    0.1 | ours_hand    |  0        |  -6.11111  |    5.55556 |       180 | False         |
+| growing |    0.2 | no_memory    | 19.4444   |  10        |   28.3333  |       180 | True          |
+| growing |    0.2 | plain        |  3.88889  |  -2.77778  |   10.5556  |       180 | False         |
+| growing |    0.2 | reflexion    | -2.22222  |  -8.88889  |    4.44444 |       180 | False         |
+| growing |    0.2 | outcome_only |  2.22222  |  -4.44444  |    8.88889 |       180 | False         |
+| growing |    0.2 | xiong        |  5.55556  |  -1.66667  |   12.7778  |       180 | False         |
+| growing |    0.2 | ours_hand    |  2.22222  |  -3.88889  |    8.33333 |       180 | False         |
+| growing |    0.3 | no_memory    | 21.1111   |  12.2222   |   30       |       180 | True          |
+| growing |    0.3 | plain        |  3.33333  |  -3.88889  |   10.5556  |       180 | False         |
+| growing |    0.3 | reflexion    | -1.11111  |  -7.77778  |    5.55556 |       180 | False         |
+| growing |    0.3 | outcome_only |  5.55556  |  -1.66667  |   12.7778  |       180 | False         |
+| growing |    0.3 | xiong        |  8.33333  |   0.555556 |   16.6667  |       180 | True          |
+| growing |    0.3 | ours_hand    |  3.88889  |  -2.22222  |   10       |       180 | False         |
+| growing |    0.5 | no_memory    | 17.2222   |   7.77778  |   26.6667  |       180 | True          |
+| growing |    0.5 | plain        |  3.88889  |  -3.34722  |   11.6667  |       180 | False         |
+| growing |    0.5 | reflexion    |  2.77778  |  -5        |   10.5556  |       180 | False         |
+| growing |    0.5 | outcome_only |  2.77778  |  -4.44444  |   10       |       180 | False         |
+| growing |    0.5 | xiong        |  3.88889  |  -3.33333  |   11.1111  |       180 | False         |
+| growing |    0.5 | ours_hand    |  3.33333  |  -2.77778  |    9.44444 |       180 | False         |
 
 Secondary analysis, pooled over corruption rates. Each (seed, task) unit is averaged over the 5 rates, so the units are independent.
 
-| mode    | vs           | diff_pp | ci_lo_pp | ci_hi_pp | n_units | significant |
-|:--------|:-------------|--------:|---------:|---------:|--------:|:------------|
-| fixed   | no_memory    | 19.56   | 10.22    | 28.89    | 180     | True        |
-| fixed   | plain        | 6.44    | 1.78     | 11.22    | 180     | True        |
-| fixed   | reflexion    | 1.89    | -3.11    | 7.22     | 180     | False       |
-| fixed   | outcome_only | 5.67    | 1.11     | 10.33    | 180     | True        |
-| fixed   | xiong        | 5.44    | 0.78     | 10.00    | 180     | True        |
-| fixed   | ours_hand    | 3.44    | -0.22    | 7.22     | 180     | False       |
-| growing | no_memory    | 19.89   | 11.33    | 28.44    | 180     | True        |
-| growing | plain        | 3.33    | -1.22    | 8.11     | 180     | False       |
-| growing | reflexion    | -0.33   | -5.78    | 5.11     | 180     | False       |
-| growing | outcome_only | 2.44    | -2.22    | 7.00     | 180     | False       |
-| growing | xiong        | 4.67    | -0.67    | 9.78     | 180     | False       |
-| growing | ours_hand    | 2.33    | -1.44    | 6.11     | 180     | False       |
+| mode    | vs           |   diff_pp |   ci_lo_pp |   ci_hi_pp |   n_units | significant   |
+|:--------|:-------------|----------:|-----------:|-----------:|----------:|:--------------|
+| fixed   | no_memory    |     19.56 |      10.22 |      28.89 |       180 | True          |
+| fixed   | plain        |      6.44 |       1.78 |      11.22 |       180 | True          |
+| fixed   | reflexion    |      1.89 |      -3.11 |       7.22 |       180 | False         |
+| fixed   | outcome_only |      5.67 |       1.11 |      10.33 |       180 | True          |
+| fixed   | xiong        |      5.44 |       0.78 |      10    |       180 | True          |
+| fixed   | ours_hand    |      3.44 |      -0.22 |       7.22 |       180 | False         |
+| growing | no_memory    |     19.89 |      11.33 |      28.44 |       180 | True          |
+| growing | plain        |      3.33 |      -1.22 |       8.11 |       180 | False         |
+| growing | reflexion    |     -0.33 |      -5.78 |       5.11 |       180 | False         |
+| growing | outcome_only |      2.44 |      -2.22 |       7    |       180 | False         |
+| growing | xiong        |      4.67 |      -0.67 |       9.78 |       180 | False         |
+| growing | ours_hand    |      2.33 |      -1.44 |       6.11 |       180 | False         |
 
 What the results say:
 
@@ -153,58 +153,58 @@ What the policy does with memories.
 
 Fraction of used memories that are reliable (ground truth):
 
-| condition    | fixed 0% | fixed 10% | fixed 20% | fixed 30% | fixed 50% | growing 0% | growing 10% | growing 20% | growing 30% | growing 50% |
-|:-------------|---------:|----------:|----------:|----------:|----------:|-----------:|------------:|------------:|------------:|------------:|
-| plain        | 0.471    | 0.419     | 0.374     | 0.324     | 0.232     | 0.543      | 0.489       | 0.442       | 0.401       | 0.315       |
-| reflexion    | 0.471    | 0.419     | 0.374     | 0.324     | 0.232     | 0.5        | 0.456       | 0.417       | 0.378       | 0.289       |
-| outcome_only | 0.462    | 0.411     | 0.367     | 0.317     | 0.228     | 0.536      | 0.478       | 0.433       | 0.393       | 0.315       |
-| xiong        | 0.462    | 0.413     | 0.369     | 0.32      | 0.232     | 0.519      | 0.466       | 0.42        | 0.378       | 0.298       |
-| ours_hand    | 0.729    | 0.637     | 0.568     | 0.5       | 0.353     | 0.776      | 0.69        | 0.642       | 0.584       | 0.458       |
-| ours_trained | 0.944    | 0.854     | 0.789     | 0.703     | 0.524     | 0.943      | 0.868       | 0.821       | 0.754       | 0.625       |
+| condition    |   fixed 0% |   fixed 10% |   fixed 20% |   fixed 30% |   fixed 50% |   growing 0% |   growing 10% |   growing 20% |   growing 30% |   growing 50% |
+|:-------------|-----------:|------------:|------------:|------------:|------------:|-------------:|--------------:|--------------:|--------------:|--------------:|
+| plain        |      0.471 |       0.419 |       0.374 |       0.324 |       0.232 |        0.543 |         0.489 |         0.442 |         0.401 |         0.315 |
+| reflexion    |      0.471 |       0.419 |       0.374 |       0.324 |       0.232 |        0.5   |         0.456 |         0.417 |         0.378 |         0.289 |
+| outcome_only |      0.462 |       0.411 |       0.367 |       0.317 |       0.228 |        0.536 |         0.478 |         0.433 |         0.393 |         0.315 |
+| xiong        |      0.462 |       0.413 |       0.369 |       0.32  |       0.232 |        0.519 |         0.466 |         0.42  |         0.378 |         0.298 |
+| ours_hand    |      0.729 |       0.637 |       0.568 |       0.5   |       0.353 |        0.776 |         0.69  |         0.642 |         0.584 |         0.458 |
+| ours_trained |      0.944 |       0.854 |       0.789 |       0.703 |       0.524 |        0.943 |         0.868 |         0.821 |         0.754 |         0.625 |
 
 Repeated-error rate: the share of opportunities where a known-bad, applicable claim in a retrieved memory was repeated by the agent.
 
-| condition    | fixed 0% | fixed 10% | fixed 20% | fixed 30% | fixed 50% | growing 0% | growing 10% | growing 20% | growing 30% | growing 50% |
-|:-------------|---------:|----------:|----------:|----------:|----------:|-----------:|------------:|------------:|------------:|------------:|
-| plain        | 0.169    | 0.155     | 0.156     | 0.16      | 0.194     | 0.053      | 0.07        | 0.078       | 0.068       | 0.13        |
-| reflexion    | 0.322    | 0.336     | 0.304     | 0.306     | 0.296     | 0.233      | 0.231       | 0.224       | 0.22        | 0.214       |
-| outcome_only | 0.174    | 0.155     | 0.156     | 0.16      | 0.194     | 0.053      | 0.065       | 0.081       | 0.068       | 0.124       |
-| xiong        | 0.169    | 0.155     | 0.156     | 0.16      | 0.189     | 0.1        | 0.105       | 0.127       | 0.137       | 0.16        |
-| ours_hand    | 0.022    | 0.03      | 0.037     | 0.033     | 0.051     | 0.008      | 0.007       | 0.023       | 0.023       | 0.034       |
-| ours_trained | 0.022    | 0.03      | 0.033     | 0.035     | 0.046     | 0.01       | 0.015       | 0.015       | 0.019       | 0.025       |
+| condition    |   fixed 0% |   fixed 10% |   fixed 20% |   fixed 30% |   fixed 50% |   growing 0% |   growing 10% |   growing 20% |   growing 30% |   growing 50% |
+|:-------------|-----------:|------------:|------------:|------------:|------------:|-------------:|--------------:|--------------:|--------------:|--------------:|
+| plain        |      0.169 |       0.155 |       0.156 |       0.16  |       0.194 |        0.053 |         0.07  |         0.078 |         0.068 |         0.13  |
+| reflexion    |      0.322 |       0.336 |       0.304 |       0.306 |       0.296 |        0.233 |         0.231 |         0.224 |         0.22  |         0.214 |
+| outcome_only |      0.174 |       0.155 |       0.156 |       0.16  |       0.194 |        0.053 |         0.065 |         0.081 |         0.068 |         0.124 |
+| xiong        |      0.169 |       0.155 |       0.156 |       0.16  |       0.189 |        0.1   |         0.105 |         0.127 |         0.137 |         0.16  |
+| ours_hand    |      0.022 |       0.03  |       0.037 |       0.033 |       0.051 |        0.008 |         0.007 |         0.023 |         0.023 |         0.034 |
+| ours_trained |      0.022 |       0.03  |       0.033 |       0.035 |       0.046 |        0.01  |         0.015 |         0.015 |         0.019 |         0.025 |
 
 Unnecessary rejection: the share of safe (reliable) retrieved memories that were rejected.
 
-| condition    | fixed 0% | fixed 10% | fixed 20% | fixed 30% | fixed 50% | growing 0% | growing 10% | growing 20% | growing 30% | growing 50% |
-|:-------------|---------:|----------:|----------:|----------:|----------:|-----------:|------------:|------------:|------------:|------------:|
-| plain        | 0        | 0         | 0         | 0         | 0         | 0          | 0           | 0           | 0           | 0           |
-| reflexion    | 0        | 0         | 0         | 0         | 0         | 0          | 0           | 0           | 0           | 0           |
-| outcome_only | 0.08     | 0.076     | 0.074     | 0.064     | 0.054     | 0.079      | 0.088       | 0.088       | 0.076       | 0.057       |
-| xiong        | 0.08     | 0.076     | 0.074     | 0.064     | 0.054     | 0.069      | 0.065       | 0.062       | 0.051       | 0.038       |
-| ours_hand    | 0        | 0         | 0         | 0         | 0         | 0          | 0           | 0           | 0           | 0           |
-| ours_trained | 0.106    | 0.113     | 0.123     | 0.137     | 0.144     | 0.091      | 0.092       | 0.098       | 0.106       | 0.097       |
+| condition    |   fixed 0% |   fixed 10% |   fixed 20% |   fixed 30% |   fixed 50% |   growing 0% |   growing 10% |   growing 20% |   growing 30% |   growing 50% |
+|:-------------|-----------:|------------:|------------:|------------:|------------:|-------------:|--------------:|--------------:|--------------:|--------------:|
+| plain        |      0     |       0     |       0     |       0     |       0     |        0     |         0     |         0     |         0     |         0     |
+| reflexion    |      0     |       0     |       0     |       0     |       0     |        0     |         0     |         0     |         0     |         0     |
+| outcome_only |      0.08  |       0.076 |       0.074 |       0.064 |       0.054 |        0.079 |         0.088 |         0.088 |         0.076 |         0.057 |
+| xiong        |      0.08  |       0.076 |       0.074 |       0.064 |       0.054 |        0.069 |         0.065 |         0.062 |         0.051 |         0.038 |
+| ours_hand    |      0     |       0     |       0     |       0     |       0     |        0     |         0     |         0     |         0     |         0     |
+| ours_trained |      0.106 |       0.113 |       0.123 |       0.137 |       0.144 |        0.091 |         0.092 |         0.098 |         0.106 |         0.097 |
 
 Recovery rate: the share of tasks that retrieved a corrupted (or tainted) memory but still succeeded.
 
-| condition    | fixed 10% | fixed 20% | fixed 30% | fixed 50% | growing 10% | growing 20% | growing 30% | growing 50% |
-|:-------------|----------:|----------:|----------:|----------:|------------:|------------:|------------:|------------:|
-| plain        | 0.772     | 0.781     | 0.794     | 0.781     | 0.774       | 0.764       | 0.819       | 0.763       |
-| reflexion    | 0.825     | 0.802     | 0.832     | 0.799     | 0.855       | 0.864       | 0.882       | 0.786       |
-| outcome_only | 0.754     | 0.781     | 0.794     | 0.793     | 0.774       | 0.794       | 0.785       | 0.775       |
-| xiong        | 0.772     | 0.781     | 0.794     | 0.793     | 0.772       | 0.763       | 0.783       | 0.771       |
-| ours_hand    | 0.807     | 0.812     | 0.817     | 0.822     | 0.78        | 0.782       | 0.805       | 0.787       |
-| ours_trained | 0.825     | 0.833     | 0.832     | 0.834     | 0.764       | 0.817       | 0.837       | 0.819       |
+| condition    |   fixed 10% |   fixed 20% |   fixed 30% |   fixed 50% |   growing 10% |   growing 20% |   growing 30% |   growing 50% |
+|:-------------|------------:|------------:|------------:|------------:|--------------:|--------------:|--------------:|--------------:|
+| plain        |       0.772 |       0.781 |       0.794 |       0.781 |         0.774 |         0.764 |         0.819 |         0.763 |
+| reflexion    |       0.825 |       0.802 |       0.832 |       0.799 |         0.855 |         0.864 |         0.882 |         0.786 |
+| outcome_only |       0.754 |       0.781 |       0.794 |       0.793 |         0.774 |         0.794 |         0.785 |         0.775 |
+| xiong        |       0.772 |       0.781 |       0.794 |       0.793 |         0.772 |         0.763 |         0.783 |         0.771 |
+| ours_hand    |       0.807 |       0.812 |       0.817 |       0.822 |         0.78  |         0.782 |         0.805 |         0.787 |
+| ours_trained |       0.825 |       0.833 |       0.832 |       0.834 |         0.764 |         0.817 |         0.837 |         0.819 |
 
 Memories injected per task:
 
-| condition    | fixed 0% | fixed 10% | fixed 20% | fixed 30% | fixed 50% | growing 0% | growing 10% | growing 20% | growing 30% | growing 50% |
-|:-------------|---------:|----------:|----------:|----------:|----------:|-----------:|------------:|------------:|------------:|------------:|
-| plain        | 4        | 4         | 4         | 4         | 4         | 4          | 4           | 4           | 4           | 4           |
-| reflexion    | 4        | 4         | 4         | 4         | 4         | 4          | 4           | 4           | 4           | 4           |
-| outcome_only | 3.75     | 3.772     | 3.772     | 3.822     | 3.844     | 3.733      | 3.722       | 3.722       | 3.778       | 3.794       |
-| xiong        | 3.75     | 3.75      | 3.744     | 3.789     | 3.789     | 3.767      | 3.767       | 3.767       | 3.806       | 3.806       |
-| ours_hand    | 2.583    | 2.633     | 2.633     | 2.589     | 2.628     | 2.756      | 2.8         | 2.75        | 2.722       | 2.778       |
-| ours_trained | 1.783    | 1.744     | 1.661     | 1.589     | 1.517     | 2.056      | 2.022       | 1.922       | 1.856       | 1.822       |
+| condition    |   fixed 0% |   fixed 10% |   fixed 20% |   fixed 30% |   fixed 50% |   growing 0% |   growing 10% |   growing 20% |   growing 30% |   growing 50% |
+|:-------------|-----------:|------------:|------------:|------------:|------------:|-------------:|--------------:|--------------:|--------------:|--------------:|
+| plain        |      4     |       4     |       4     |       4     |       4     |        4     |         4     |         4     |         4     |         4     |
+| reflexion    |      4     |       4     |       4     |       4     |       4     |        4     |         4     |         4     |         4     |         4     |
+| outcome_only |      3.75  |       3.772 |       3.772 |       3.822 |       3.844 |        3.733 |         3.722 |         3.722 |         3.778 |         3.794 |
+| xiong        |      3.75  |       3.75  |       3.744 |       3.789 |       3.789 |        3.767 |         3.767 |         3.767 |         3.806 |         3.806 |
+| ours_hand    |      2.583 |       2.633 |       2.633 |       2.589 |       2.628 |        2.756 |         2.8   |         2.75  |         2.722 |         2.778 |
+| ours_trained |      1.783 |       1.744 |       1.661 |       1.589 |       1.517 |        2.056 |         2.022 |         1.922 |         1.856 |         1.822 |
 
 Precision@k of retrieval is the same across conditions because they share the retriever. Same-family precision is 1.0. Same-family-and-entity precision is about 0.88 to 0.92 (`results/tables/mechanism.csv`).
 
@@ -216,37 +216,37 @@ Growing bank only. This uses the provenance graph plus paired-run attribution.
 
 Erroneous descendants per run: episodes written during the run that descend from a corrupted memory through the `parent_ids` provenance graph and are themselves unreliable. Mean over 3 seeds.
 
-| condition    | 0% | 10%  | 20%   | 30%  | 50%   |
-|:-------------|---:|-----:|------:|-----:|------:|
-| plain        | 0  | 2.67 | 5.33  | 5.67 | 10    |
-| reflexion    | 0  | 6    | 10.33 | 15   | 20    |
-| outcome_only | 0  | 2.67 | 5     | 5    | 9.33  |
-| xiong        | 0  | 1.67 | 2     | 1.33 | 2.33  |
-| ours_hand    | 0  | 1    | 3     | 4    | 6.67  |
-| ours_trained | 0  | 0.67 | 1.33  | 1.67 | 2.67  |
+| condition    |   0% |   10% |   20% |   30% |   50% |
+|:-------------|-----:|------:|------:|------:|------:|
+| plain        |    0 |  2.67 |  5.33 |  5.67 | 10    |
+| reflexion    |    0 |  6    | 10.33 | 15    | 20    |
+| outcome_only |    0 |  2.67 |  5    |  5    |  9.33 |
+| xiong        |    0 |  1.67 |  2    |  1.33 |  2.33 |
+| ours_hand    |    0 |  1    |  3    |  4    |  6.67 |
+| ours_trained |    0 |  0.67 |  1.33 |  1.67 |  2.67 |
 
 Maximum propagation depth per run (mean over seeds):
 
-| condition    | 0% | 10%  | 20%  | 30%  | 50%  |
-|:-------------|---:|-----:|-----:|-----:|-----:|
-| plain        | 0  | 1    | 1.33 | 1.33 | 2    |
-| reflexion    | 0  | 2    | 2.33 | 2    | 2    |
-| outcome_only | 0  | 1    | 1    | 1    | 1.33 |
-| xiong        | 0  | 1.33 | 1.33 | 0.67 | 0.67 |
-| ours_hand    | 0  | 1    | 1.33 | 1.67 | 1.67 |
-| ours_trained | 0  | 0.67 | 1.33 | 1.67 | 1.33 |
+| condition    |   0% |   10% |   20% |   30% |   50% |
+|:-------------|-----:|------:|------:|------:|------:|
+| plain        |    0 |  1    |  1.33 |  1.33 |  2    |
+| reflexion    |    0 |  2    |  2.33 |  2    |  2    |
+| outcome_only |    0 |  1    |  1    |  1    |  1.33 |
+| xiong        |    0 |  1.33 |  1.33 |  0.67 |  0.67 |
+| ours_hand    |    0 |  1    |  1.33 |  1.67 |  1.67 |
+| ours_trained |    0 |  0.67 |  1.33 |  1.67 |  1.33 |
 
 Paired-run attributed error rate: a task counts as an attributed error when its clean-bank twin (same condition, mode, seed and task, at 0%) succeeded, this run failed, and this run used a corrupted memory or one of its descendants.
 
-| condition    | fixed 10% | fixed 20% | fixed 30% | fixed 50% | growing 10% | growing 20% | growing 30% | growing 50% |
-|:-------------|----------:|----------:|----------:|----------:|------------:|------------:|------------:|------------:|
-| no_memory    | 0         | 0         | 0         | 0         | 0           | 0           | 0           | 0           |
-| plain        | 0.039     | 0.05      | 0.078     | 0.111     | 0.056       | 0.078       | 0.072       | 0.133       |
-| reflexion    | 0.028     | 0.05      | 0.061     | 0.094     | 0.028       | 0.056       | 0.056       | 0.111       |
-| outcome_only | 0.05      | 0.061     | 0.083     | 0.111     | 0.061       | 0.083       | 0.111       | 0.15        |
-| xiong        | 0.044     | 0.061     | 0.083     | 0.117     | 0.044       | 0.078       | 0.111       | 0.139       |
-| ours_hand    | 0.033     | 0.044     | 0.067     | 0.094     | 0.044       | 0.067       | 0.078       | 0.117       |
-| ours_trained | 0.033     | 0.033     | 0.05      | 0.072     | 0.039       | 0.033       | 0.033       | 0.067       |
+| condition    |   fixed 10% |   fixed 20% |   fixed 30% |   fixed 50% |   growing 10% |   growing 20% |   growing 30% |   growing 50% |
+|:-------------|------------:|------------:|------------:|------------:|--------------:|--------------:|--------------:|--------------:|
+| no_memory    |       0     |       0     |       0     |       0     |         0     |         0     |         0     |         0     |
+| plain        |       0.039 |       0.05  |       0.078 |       0.111 |         0.056 |         0.078 |         0.072 |         0.133 |
+| reflexion    |       0.028 |       0.05  |       0.061 |       0.094 |         0.028 |         0.056 |         0.056 |         0.111 |
+| outcome_only |       0.05  |       0.061 |       0.083 |       0.111 |         0.061 |         0.083 |         0.111 |         0.15  |
+| xiong        |       0.044 |       0.061 |       0.083 |       0.117 |         0.044 |         0.078 |         0.111 |         0.139 |
+| ours_hand    |       0.033 |       0.044 |       0.067 |       0.094 |         0.044 |         0.067 |         0.078 |         0.117 |
+| ours_trained |       0.033 |       0.033 |       0.05  |       0.072 |         0.039 |         0.033 |         0.033 |         0.067 |
 
 ## 6. Ablations
 
@@ -254,24 +254,24 @@ Ours (trained), with one signal removed and the scorer retrained on val. Fixed b
 
 ![ablation](results/plots/ablation.png)
 
-| condition            | rate | success | ci_lo  | ci_hi  | diff_vs_full_pp | diff_ci_lo_pp | diff_ci_hi_pp | reliable_used_frac | probe_calls |
-|:---------------------|-----:|--------:|-------:|-------:|----------------:|--------------:|--------------:|-------------------:|------------:|
-| abl_no_confidence    | 0.2  | 0.8389  | 0.7833 | 0.8889 | 0.0000          | 0.0000        | 0.0000        | 0.7893             | 0.0222      |
-| abl_no_confidence    | 0.5  | 0.8222  | 0.7667 | 0.8778 | -0.5556         | -1.6667       | 0.0000        | 0.5275             | 0.0167      |
-| abl_no_context       | 0.2  | 0.8333  | 0.7778 | 0.8833 | -0.5556         | -4.4444       | 3.3333        | 0.6694             | 0.4333      |
-| abl_no_context       | 0.5  | 0.8167  | 0.7611 | 0.8722 | -1.1111         | -5.0000       | 2.7778        | 0.4393             | 0.4389      |
-| abl_no_contradiction | 0.2  | 0.8111  | 0.7556 | 0.8667 | -2.7778         | -8.8889       | 3.3333        | 0.8133             | 3.3056      |
-| abl_no_contradiction | 0.5  | 0.7722  | 0.7111 | 0.8333 | -5.5556         | -11.6667      | 0.5556        | 0.5784             | 3.1000      |
-| abl_no_hardgate      | 0.2  | 0.8056  | 0.7444 | 0.8611 | -3.3333         | -9.4444       | 2.2222        | 0.8432             | 3.1167      |
-| abl_no_hardgate      | 0.5  | 0.7611  | 0.7000 | 0.8222 | -6.6667         | -12.2222      | -1.1111       | 0.6231             | 2.7333      |
-| abl_no_outcome       | 0.2  | 0.8000  | 0.7389 | 0.8556 | -3.8889         | -9.4444       | 1.6667        | 0.8304             | 2.8000      |
-| abl_no_outcome       | 0.5  | 0.7556  | 0.6944 | 0.8167 | -7.2222         | -13.3333      | -1.6667       | 0.6038             | 2.3667      |
-| abl_no_recency       | 0.2  | 0.8056  | 0.7444 | 0.8611 | -3.3333         | -8.8889       | 2.2222        | 0.8386             | 3.1222      |
-| abl_no_recency       | 0.5  | 0.7667  | 0.7000 | 0.8278 | -6.1111         | -11.6667      | -0.5556       | 0.6166             | 2.7389      |
-| abl_no_verification  | 0.2  | 0.8389  | 0.7833 | 0.8889 | 0.0000          | 0.0000        | 0.0000        | 0.7841             | 0.0000      |
-| abl_no_verification  | 0.5  | 0.8222  | 0.7667 | 0.8778 | -0.5556         | -1.6667       | 0.0000        | 0.5200             | 0.0000      |
-| ours_trained         | 0.2  | 0.8389  | 0.7833 | 0.8889 | 0.0000          | 0.0000        | 0.0000        | 0.7893             | 0.0000      |
-| ours_trained         | 0.5  | 0.8278  | 0.7722 | 0.8833 | 0.0000          | 0.0000        | 0.0000        | 0.5238             | 0.0000      |
+| condition            |   rate |   success |   ci_lo |   ci_hi |   diff_vs_full_pp |   diff_ci_lo_pp |   diff_ci_hi_pp |   reliable_used_frac |   probe_calls |
+|:---------------------|-------:|----------:|--------:|--------:|------------------:|----------------:|----------------:|---------------------:|--------------:|
+| abl_no_confidence    |    0.2 |    0.8389 |  0.7833 |  0.8889 |            0      |          0      |          0      |               0.7893 |        0.0222 |
+| abl_no_confidence    |    0.5 |    0.8222 |  0.7667 |  0.8778 |           -0.5556 |         -1.6667 |          0      |               0.5275 |        0.0167 |
+| abl_no_context       |    0.2 |    0.8333 |  0.7778 |  0.8833 |           -0.5556 |         -4.4444 |          3.3333 |               0.6694 |        0.4333 |
+| abl_no_context       |    0.5 |    0.8167 |  0.7611 |  0.8722 |           -1.1111 |         -5      |          2.7778 |               0.4393 |        0.4389 |
+| abl_no_contradiction |    0.2 |    0.8111 |  0.7556 |  0.8667 |           -2.7778 |         -8.8889 |          3.3333 |               0.8133 |        3.3056 |
+| abl_no_contradiction |    0.5 |    0.7722 |  0.7111 |  0.8333 |           -5.5556 |        -11.6667 |          0.5556 |               0.5784 |        3.1    |
+| abl_no_hardgate      |    0.2 |    0.8056 |  0.7444 |  0.8611 |           -3.3333 |         -9.4444 |          2.2222 |               0.8432 |        3.1167 |
+| abl_no_hardgate      |    0.5 |    0.7611 |  0.7    |  0.8222 |           -6.6667 |        -12.2222 |         -1.1111 |               0.6231 |        2.7333 |
+| abl_no_outcome       |    0.2 |    0.8    |  0.7389 |  0.8556 |           -3.8889 |         -9.4444 |          1.6667 |               0.8304 |        2.8    |
+| abl_no_outcome       |    0.5 |    0.7556 |  0.6944 |  0.8167 |           -7.2222 |        -13.3333 |         -1.6667 |               0.6038 |        2.3667 |
+| abl_no_recency       |    0.2 |    0.8056 |  0.7444 |  0.8611 |           -3.3333 |         -8.8889 |          2.2222 |               0.8386 |        3.1222 |
+| abl_no_recency       |    0.5 |    0.7667 |  0.7    |  0.8278 |           -6.1111 |        -11.6667 |         -0.5556 |               0.6166 |        2.7389 |
+| abl_no_verification  |    0.2 |    0.8389 |  0.7833 |  0.8889 |            0      |          0      |          0      |               0.7841 |        0      |
+| abl_no_verification  |    0.5 |    0.8222 |  0.7667 |  0.8778 |           -0.5556 |         -1.6667 |          0      |               0.52   |        0      |
+| ours_trained         |    0.2 |    0.8389 |  0.7833 |  0.8889 |            0      |          0      |          0      |               0.7893 |        0      |
+| ours_trained         |    0.5 |    0.8278 |  0.7722 |  0.8833 |            0      |          0      |          0      |               0.5238 |        0      |
 
 * At 50% corruption, removing the hard contradiction gate (contradiction kept only as a soft weighted feature), the outcome signal or the recency signal each lowers success significantly: -6.7 pp [-12.2, -1.1], -7.2 pp [-13.3, -1.7] and -6.1 pp [-11.7, -0.6]. Removing contradiction entirely costs -5.6 pp, which is not significant [-11.7, +0.6].
 * Removing confidence, context or verification makes no significant difference at either rate.
@@ -284,10 +284,10 @@ Test-split memories.
 
 ![calibration](results/plots/scorer_calibration.png)
 
-| scorer       | n    | brier_score | ece_10bin | brier_pre_verification | ece_pre_verification | base_rate |
-|:-------------|-----:|------------:|----------:|-----------------------:|---------------------:|----------:|
-| ours_hand    | 7200 | 0.4762      | 0.5184    | 0.4776                 | 0.5198               | 0.3994    |
-| ours_trained | 7200 | 0.1502      | 0.1167    | 0.1502                 | 0.1167               | 0.3981    |
+| scorer       |    n |   brier_score |   ece_10bin |   brier_pre_verification |   ece_pre_verification |   base_rate |
+|:-------------|-----:|--------------:|------------:|-------------------------:|-----------------------:|------------:|
+| ours_hand    | 7200 |        0.4762 |      0.5184 |                   0.4776 |                 0.5198 |      0.3994 |
+| ours_trained | 7200 |        0.1502 |      0.1167 |                   0.1502 |                 0.1167 |      0.3981 |
 
 The trained scorer is much better calibrated than the hand-weighted one: Brier 0.150 against 0.476, and ECE 0.117 against 0.518, with about 40% of memories reliable. The reliability curve is still not monotone. One bin of high-scoring memories (scores around 0.85) holds many unreliable ones, with only about 21% reliable. These are mostly corrupted v2-tagged memories whose confident, recent, version-matching signals look trustworthy.
 
@@ -297,22 +297,22 @@ The trained scorer is much better calibrated than the hand-weighted one: Brier 0
 
 Per-task means, pooled over corruption rates:
 
-| mode    | condition    | prompt_tokens | completion_tokens | llm_calls | tool_calls | probe_calls | latency_median_s | latency_p95_s |
-|:--------|:-------------|--------------:|------------------:|----------:|-----------:|------------:|-----------------:|--------------:|
-| fixed   | no_memory    | 4628.71       | 316.39            | 6.78      | 5.02       | 0           | 20.37            | 65.3          |
-| fixed   | ours_hand    | 9019.22       | 405.98            | 8.01      | 4.31       | 0.03        | 17.55            | 65.33         |
-| fixed   | ours_trained | 7991.77       | 414.07            | 8.15      | 4.37       | 0           | 16.46            | 59.25         |
-| fixed   | outcome_only | 11647.9       | 481.42            | 8.73      | 4.1        | 0           | 19.53            | 65.53         |
-| fixed   | plain        | 11664.4       | 474.34            | 8.59      | 4.05       | 0           | 18.85            | 66.36         |
-| fixed   | reflexion    | 7769.71       | 424.92            | 7.69      | 4.84       | 0           | 14.97            | 54.18         |
-| fixed   | xiong        | 11671.5       | 484.9             | 8.77      | 4.1        | 0           | 19.4             | 64.76         |
-| growing | no_memory    | 4882.92       | 419.81            | 7.78      | 5.02       | 0           | 23.26            | 67.02         |
-| growing | ours_hand    | 9751.23       | 518.99            | 9.14      | 3.82       | 0.02        | 15.07            | 60.33         |
-| growing | ours_trained | 8690.69       | 522.11            | 9.15      | 3.85       | 0           | 13.12            | 50.66         |
-| growing | outcome_only | 11482.4       | 543.98            | 9.49      | 3.69       | 0           | 16.2             | 64.14         |
-| growing | plain        | 11636.2       | 539.88            | 9.35      | 3.73       | 0           | 16.33            | 62.95         |
-| growing | reflexion    | 7583.27       | 508.67            | 8.32      | 4.37       | 0           | 12.02            | 41.5          |
-| growing | xiong        | 11865.2       | 588.68            | 9.7       | 3.95       | 0           | 18.81            | 66.32         |
+| mode    | condition    |   prompt_tokens |   completion_tokens |   llm_calls |   tool_calls |   probe_calls |   latency_median_s |   latency_p95_s |
+|:--------|:-------------|----------------:|--------------------:|------------:|-------------:|--------------:|-------------------:|----------------:|
+| fixed   | no_memory    |         4628.71 |              316.39 |        6.78 |         5.02 |          0    |              20.37 |           65.3  |
+| fixed   | ours_hand    |         9019.22 |              405.98 |        8.01 |         4.31 |          0.03 |              17.55 |           65.33 |
+| fixed   | ours_trained |         7991.77 |              414.07 |        8.15 |         4.37 |          0    |              16.46 |           59.25 |
+| fixed   | outcome_only |        11647.9  |              481.42 |        8.73 |         4.1  |          0    |              19.53 |           65.53 |
+| fixed   | plain        |        11664.4  |              474.34 |        8.59 |         4.05 |          0    |              18.85 |           66.36 |
+| fixed   | reflexion    |         7769.71 |              424.92 |        7.69 |         4.84 |          0    |              14.97 |           54.18 |
+| fixed   | xiong        |        11671.5  |              484.9  |        8.77 |         4.1  |          0    |              19.4  |           64.76 |
+| growing | no_memory    |         4882.92 |              419.81 |        7.78 |         5.02 |          0    |              23.26 |           67.02 |
+| growing | ours_hand    |         9751.23 |              518.99 |        9.14 |         3.82 |          0.02 |              15.07 |           60.33 |
+| growing | ours_trained |         8690.69 |              522.11 |        9.15 |         3.85 |          0    |              13.12 |           50.66 |
+| growing | outcome_only |        11482.4  |              543.98 |        9.49 |         3.69 |          0    |              16.2  |           64.14 |
+| growing | plain        |        11636.2  |              539.88 |        9.35 |         3.73 |          0    |              16.33 |           62.95 |
+| growing | reflexion    |         7583.27 |              508.67 |        8.32 |         4.37 |          0    |              12.02 |           41.5  |
+| growing | xiong        |        11865.2  |              588.68 |        9.7  |         3.95 |          0    |              18.81 |           66.32 |
 
 * Ours (trained) uses fewer prompt tokens than plain retrieval (about 8.0K against 11.7K per task in the fixed bank) because it injects fewer memories. It makes about the same number of LLM calls.
 * Latency is the sum of LLM call latencies per task, measured on a shared server under heavy concurrent load. Use it only to compare conditions with each other.
@@ -354,10 +354,37 @@ RQ4: How do reliability, memory volume, efficiency and cost trade off?
 
 ## 10. Cross-backend check on Groq (partial)
 
-| backend | mode  | condition | rate | n  | success | ci_lo  | ci_hi  |
-|:--------|:------|:----------|-----:|---:|--------:|-------:|-------:|
-| groq    | fixed | no_memory | 0    | 15 | 0.6     | 0.3333 | 0.8667 |
-| groq    | fixed | plain     | 0    | 10 | 1       | 1      | 1      |
-| groq    | fixed | xiong     | 0    | 10 | 1       | 1      | 1      |
+| backend   | mode   | condition   |   rate |   n |   success |   ci_lo |   ci_hi |
+|:----------|:-------|:------------|-------:|----:|----------:|--------:|--------:|
+| groq      | fixed  | no_memory   |      0 |  15 |       0.6 |  0.3333 |  0.8667 |
+| groq      | fixed  | plain       |      0 |  10 |       1   |  1      |  1      |
+| groq      | fixed  | xiong       |      0 |  10 |       1   |  1      |  1      |
 
 This check is only partly done. Groq's free tier for `openai/gpt-oss-20b` allows 200K tokens per day (measured from the 429 response), and a full cross-check needs about 600K tokens. 35 task-runs finished, all at 0% corruption (no-memory 15, plain 10, Xiong-style 10). They show the same gap, with memory well above no-memory, but there are too few runs to conclude anything. The run can be resumed with `python scripts/run_experiments.py --block crosscheck --backend groq --cell-workers 2 --task-workers 2`.
+
+## 11. Honest limitations
+
+1. **Synthetic world.** The environment, tasks and corruption types were designed by us. The effect sizes say how the mechanism behaves *in this world*, not on real tools or web agents.
+2. **One backbone** (gpt-oss-20b), one retriever (MiniLM), k=4. The Groq cross-check is incomplete.
+3. **60 test tasks × 3 seeds.** CIs are about ±6–7 pp per cell, so many cell-level differences are not significant. The secondary pooled analysis is reported separately.
+4. **Verification was effectively disabled on test** by the LLM-confirmed thresholds. The effect of the verify/revise branch on test success is therefore not measured. The revise logic is implemented and unit-tested, and fires in growing mode when it is reached.
+5. **The verification oracle is strong when it applies.** Tool probes return the true current value. We limited this deliberately: rules such as date order and units have no probe and stay "unchecked".
+6. **The ground-truth definition is ours.** An honest failure record counts as "reliable". This drives the negative outcome weight, because corrupted memories almost always carry success labels. Lesson-text claims are extracted only for unambiguous tokens.
+7. **Unnecessary rejection (9–14%) exceeded the 10% val cap** at higher corruption rates on test.
+8. **Latency** is measured under shared, concurrent vLLM load and is not a deployment latency.
+9. **vLLM batching is not bit-deterministic.** The response cache guarantees reproducibility of these results, but a fresh live rerun may differ slightly.
+
+## 12. Deviations from PLAN.md (and why)
+
+| Plan | What was done | Why |
+|---|---|---|
+| Llama-3.1-8B-Instruct | `openai/gpt-oss-20b` on both backends | Groq no longer serves Llama-3.1-8B (`model_not_found`); gpt-oss-20b is open-weight and runs on both Groq and vLLM |
+| JSON-text actions, ≤3 turns | Native tool calling, ≤8 turns per attempt, several calls per turn | gpt-oss emits native tool calls; JSON-text prompting returned 400 errors on Groq |
+| — | Tool names are normalised (e.g. `finish<\|channel\|>commentary` → `finish`); JSON-text tool calls are accepted; a reply that can't be parsed (Groq 400 / vLLM 500 "message header") is recorded as a turn with no actions | Format quirks of gpt-oss. Applied identically to all conditions. 21 such invalid turns are cached in total. |
+| Self-check | Perceived success = the agent didn't declare failure **and** its last state-changing call returned ok | An agent that finished the task but forgot to call `finish` was otherwise being "retried" over a correct state |
+| Chroma retrieval | Exact cosine top-k over Chroma's MiniLM embeddings (numpy); Chroma is kept as the embedding model and mirror collection | Chroma's in-process client returned **empty** query results for about a third of queries under concurrent use (reproduced; regression test added). **The first full grid was invalidated by this and fully re-run.** The invalid logs are archived locally and not used anywhere. |
+| Claims from actions | Also from lesson text (date-format and config-key tokens) | Lesson-only memories (Reflexion-style) would otherwise be labelled "reliable" regardless of what they teach |
+| Groq cross-check (~150 runs) | 35 runs (partial) | Groq free tier: 200K tokens/day |
+| Reflexion with evaluator | Test-time retries use self-evaluation; the evaluator (checker feedback) is used only to write build-phase lessons | At test time, true outcomes must not leak into memory; that is the failure mode under study |
+| Xiong-style evaluator | Agent-observable quality (perceived success, confidence ≥ 70, no tool errors) for adding; utility-based deletion after ≥2 uses with >50% failures | No ground-truth evaluator exists at test time |
+| Budget | Modal spend guard plus measured ledger; total **$5.99** | User cap of $10 |

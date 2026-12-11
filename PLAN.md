@@ -235,3 +235,4 @@ Risks and reporting rules:
 | 2026-11-07 | Groq limits measured from response headers: 1,000 requests/day and 8K tokens/min per model. | Groq is only suitable for the smoke test and cross-check. |
 | 2026-11-07 | Python 3.11.18 installed via `uv`. | 3.11 was not installed. |
 | 2026-11-07 | Modal provides $30/month in free credits, so GPU time has to be used efficiently. Work is batched, the app scales to zero after 10 minutes idle, and `modal app stop` runs after each batch. | Budget constraint |
+| 2026-11-07 | The course instructor confirmed that fitting the reliability scorer (weights, calibrator and thresholds on the val split) counts as "training" for this project. | Answers the open question in section 5 |
