@@ -13,6 +13,16 @@ Before an agent reuses a past episode, it scores that episode on six reliability
 
 A policy then decides whether to use, verify, revise or reject the memory. Revise only happens when there is new evidence. Rejected memories are flagged and kept as failure records. They are never deleted.
 
+## Team
+
+Agentic AI course project, FAST School of Computing, NUCES Islamabad.
+
+| Member | Roll No |
+|---|---|
+| Abdul Mateen | 23i-2511 |
+| Ehtisham Abid | 23i-0091 |
+| Muhammad Nade Ali | 23i-0116 |
+
 ## Documents
 
 | Document | What it is |
@@ -36,10 +46,12 @@ src/rem/
   metrics/     every metric, recomputed from raw logs
   llm/         OpenAI-compatible client (Groq / Modal vLLM), response cache, Modal spend guard
 configs/experiment.yaml   the full grid
-scripts/                  smoke_test, build_bank, train_scorer (+confirm_thresholds), run_experiments, analyze, run_all
+scripts/                  smoke_test, build_bank, train_scorer (+confirm_thresholds), run_experiments, analyze,
+                          run_all, verify_cache_replay, make_project_guide
 modal_app/serve_vllm.py   vLLM server for openai/gpt-oss-20b on Modal (H100)
 artifacts/                trained, frozen scorers (scorer_*/scorer.json + train_report.json, FROZEN.json)
 results/                  banks/, raw/ (JSONL logs per cell + growing-bank stores), tables/, plots/, modal_spend.json
+docs/RESULTS.template.md  narrative of RESULTS.md (tables are inserted by scripts/analyze.py)
 tests/                    pytest: environment and checkers, memory and corruption, scorer, policy and agent graph
 cache/llm_cache.sqlite    every LLM response, keyed by sha256(backend|model|seed|params|messages)
 ```
@@ -69,8 +81,8 @@ Put these in `.env`. It is gitignored.
 ## How to run
 
 ```bash
-pytest -q                                   # 309 tests, ~15 s
-python scripts/run_all.py --cache-only      # reproduce every number from the LLM cache, no API or GPU
+pytest -q                                   # 310 tests, ~15-25 s
+python scripts/run_all.py --cache-only      # rebuild every table and plot from the logs and cache, no API or GPU
 python scripts/run_all.py                   # live: deploy Modal vLLM, run missing cells, stop the server
 ```
 
@@ -102,7 +114,7 @@ python scripts/run_all.py --cache-only
 
 | Step | Measured |
 |---|---|
-| Unit tests | 309 tests, ~15 s |
+| Unit tests | 310 tests, ~15-25 s |
 | H100 cold start (vLLM server ready) | ~2.5 to 3 min |
 | Bank build, 150 tasks, 64 in parallel | 28 to 67 s |
 | First live run of the full grid (main + ablations, 15,120 task-runs, plus bank build and training) | one H100 session of ~41 min (Modal app 19:38 to 20:19) |
@@ -113,7 +125,8 @@ python scripts/run_all.py --cache-only
 
 ## Reproducibility
 
-* Every LLM call is cached, so re-running from the cache gives the same numbers.
+* Every table and number in RESULTS.md regenerates exactly from the committed raw logs (`scripts/analyze.py`).
 * Seeds are fixed for the world, splits, corruption, task order and the LLM `seed`. Temperature is 0.
-* vLLM batching is not bit-deterministic, so a fresh live run can differ slightly. The cache is what makes the reported results exactly reproducible. The no-memory condition has identical prompts across rates and modes and gives 63.9% everywhere in the final run.
+* Replaying the agent runs from the response cache (`python scripts/verify_cache_replay.py`, no API calls) reproduces 99.25% of main-grid task records exactly and 99.87% of checker outcomes (ablations: 99.96%). The small gap comes from identical requests that missed the cache at the same moment during the parallel run; vLLM is not bit-deterministic, and the cache kept the later response. The client now keeps the first response and returns it to every caller, so new runs replay exactly. See RESULTS.md, limitation 9.
+* The no-memory condition has identical prompts across rates and modes and gives 63.9% everywhere.
 * The scorers are frozen (`artifacts/FROZEN.json`). `run_experiments.py` refuses to run if any scorer's hash has changed.

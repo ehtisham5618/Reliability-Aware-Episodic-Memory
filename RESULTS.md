@@ -372,7 +372,14 @@ This check is only partly done. Groq's free tier for `openai/gpt-oss-20b` allows
 6. **The ground-truth definition is ours.** An honest failure record counts as "reliable". This drives the negative outcome weight, because corrupted memories almost always carry success labels. Lesson-text claims are extracted only for unambiguous tokens.
 7. **Unnecessary rejection (9–14%) exceeded the 10% val cap** at higher corruption rates on test.
 8. **Latency** is measured under shared, concurrent vLLM load and is not a deployment latency.
-9. **vLLM batching is not bit-deterministic.** The response cache guarantees reproducibility of these results, but a fresh live rerun may differ slightly.
+9. **Reproducibility has two levels.** Every table and number in this file regenerates exactly from the committed raw logs. Replaying the agent runs themselves from the response cache (`scripts/verify_cache_replay.py`, no API calls) reproduces almost all task records, but not all of them. When two cells sent an identical request at the same moment during the parallel grid run, both missed the cache, vLLM (whose batching is not bit-deterministic) returned two slightly different responses, and the cache kept only the second. The client now keeps the first response and returns it to both callers, so future runs replay exactly. Measured on this grid:
+
+| block    |   tasks |   identical |   same_success |   logged_success |   replayed_success |   identical_% |   same_success_% |
+|:---------|--------:|------------:|---------------:|-----------------:|-------------------:|--------------:|-----------------:|
+| ablation |    2520 |        2519 |           2519 |             2025 |               2026 |         99.96 |            99.96 |
+| main     |   12600 |       12506 |          12583 |             9862 |               9855 |         99.25 |            99.87 |
+
+Over the main grid, replaying gives 9,855 successes against 9,862 logged (7 of 12,600 tasks); no cell changes by more than 2 tasks.
 
 ## 12. Deviations from PLAN.md (and why)
 

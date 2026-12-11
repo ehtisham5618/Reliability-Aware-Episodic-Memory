@@ -162,6 +162,8 @@ calt, calh = sel(cal, scorer="ours_trained"), sel(cal, scorer="ours_hand")
 total_usd = spend.get("total_usd", round(sum(s["usd"] for s in spend["sessions"]), 2))
 W, TH = scorer["weights"], scorer["thresholds"]
 n_cc = int(cc.n.sum())
+_rp = pd.read_csv(TAB / "cache_replay_check.csv").groupby("block")[["tasks", "identical", "same_success"]].sum()
+RP = {b: (100 * r.identical / r.tasks, 100 * r.same_success / r.tasks) for b, r in _rp.iterrows()}
 
 # ================================================================================== cover
 story.append(Spacer(1, 3.2 * cm))
@@ -424,7 +426,7 @@ TBL([["Part", "Choice", "Why"],
      ["LLM", "openai/gpt-oss-20b, temperature 0, reasoning effort low, max 1,200 tokens", "Open weights; available on BOTH Groq and vLLM (Groq had dropped Llama-3.1-8B)"],
      ["Main GPU runs", "vLLM 0.11.0 on one Modal H100 (scales to zero after 5 idle minutes)", "Groq's free tier is far too small for 15k runs"],
      ["Groq", "free tier: smoke test + cross-check", "8K tokens/min, 200K tokens/day, 1,000 requests/day"],
-     ["Cache", "every LLM call cached: sha256(backend, model, seed, params, messages)", "reruns are free and exactly reproducible"],
+     ["Cache", "every LLM call cached: sha256(backend, model, seed, params, messages)", "reruns are free; tables regenerate exactly from the logs"],
      ["Budget guard", "a spend ledger stops Modal before the cap", f"$10 cap; actual spend ${total_usd:.2f}"],
      ["Stack", "Python 3.11 (uv), LangGraph, Chroma embeddings, numpy, scikit-learn, pandas, matplotlib, pytest", "as required"]],
     widths=[2.7 * cm, 7.4 * cm, 6.9 * cm])
@@ -589,7 +591,9 @@ BUL(["<b>Synthetic world</b>: we designed the tasks and corruptions ourselves. T
      "<b>Ground-truth definition is ours</b>: honest failures count as reliable. This explains the negative outcome weight.",
      "Unnecessary rejection was 9–14% on test, above the 10% val cap.",
      "Latency was measured on a shared, heavily loaded server; use it only for relative comparison.",
-     "vLLM is not bit-deterministic, so a fresh live rerun may differ slightly. The cache makes our reported numbers exactly reproducible (verified: replayed cells matched 180/180)."])
+     f"Replaying the agent runs from the cache reproduces {RP['main'][0]:.2f}% of main-grid task records exactly ({RP['main'][1]:.2f}% of checker outcomes). "
+     "The gap comes from identical requests that missed the cache at the same moment (vLLM is not bit-deterministic); the cache now keeps the "
+     "first response. Every table still regenerates exactly from the committed logs."])
 H3("Deviations from PLAN.md")
 TBL([["Planned", "Done", "Reason"],
      ["Llama-3.1-8B", "gpt-oss-20b", "Not available on Groq"],
@@ -646,8 +650,8 @@ QA = [
      "without a multiple-comparison correction."),
     ("How did you make sure you didn't fabricate or cherry-pick numbers?",
      "Every LLM call is cached and every run is logged to JSONL. Tables are produced by scripts/analyze.py and inserted into RESULTS.md "
-     "automatically; this guide reads the same tables. All failures are kept. Replaying cells from cache reproduced them exactly "
-     "(180/180 records, 0 API calls)."),
+     f"automatically; this guide reads the same tables. All failures are kept. Replaying every run from the cache with 0 API calls "
+     f"reproduces {RP['main'][0]:.2f}% of task records exactly; the small gap is explained in RESULTS.md (limitation 9)."),
     ("Why gpt-oss-20b?",
      "It is open-weight, so we could serve it ourselves on vLLM, and it was the only small open model also on Groq. The same model on both "
      "backends allows a cross-check."),
@@ -692,10 +696,10 @@ TBL([["Fact", "Value"],
      ["Reliable-used at 50% fixed (ours / plain)", f"{mv('reliable_used_frac', 'fixed', 'ours_trained', .5):.2f} / {mv('reliable_used_frac', 'fixed', 'plain', .5):.2f}"],
      ["Calibration Brier (trained / hand)", f"{calt.brier_score:.3f} / {calh.brier_score:.3f}"],
      ["Total Modal cost", f"${total_usd:.2f} (H100, about $3.95/h)"],
-     ["Tests", "309 pytest tests pass"]],
+     ["Tests", "310 pytest tests pass (309 when the paper was written)"]],
     widths=[8 * cm, 9 * cm])
 H2("16. How to reproduce (demo)")
-CODE("pytest -q                                  # 309 tests\n"
+CODE("pytest -q                                  # 310 tests\n"
      "gh release download v1.0-results -R ehtisham5618/Reliability-Aware-Episodic-Memory -D cache\n"
      "  (unzip the two .gz files into cache/)\n"
      "python scripts/run_all.py --cache-only     # rebuilds every table + plot, no API, no GPU\n"
