@@ -62,10 +62,14 @@ class _Cache:
             r = self.con.execute("SELECT response FROM cache WHERE key=?", (key,)).fetchone()
         return json.loads(r[0]) if r else None
 
-    def put(self, key, req, resp):
+    def put(self, key, req, resp) -> dict:
+        """First write wins. If two identical requests missed the cache at the same moment, both callers get
+        the response stored first, so every logged run can be replayed exactly from the cache."""
         with self.lock:
-            self.con.execute("INSERT OR REPLACE INTO cache VALUES (?,?,?,?)", (key, json.dumps(req), json.dumps(resp), time.time()))
+            self.con.execute("INSERT OR IGNORE INTO cache VALUES (?,?,?,?)", (key, json.dumps(req), json.dumps(resp), time.time()))
             self.con.commit()
+            row = self.con.execute("SELECT response FROM cache WHERE key=?", (key,)).fetchone()
+        return json.loads(row[0])
 
     def count(self):
         with self.lock:
@@ -194,7 +198,7 @@ class LLMClient:
                 time.sleep(wait)
         if resp is None:
             raise RuntimeError("LLM call failed after retries")
-        self.cache.put(key, req, resp)
+        resp = self.cache.put(key, req, resp)  # may return an identical request's earlier response
         with self._stats_lock:
             self.stats["calls"] += 1
             self.stats["prompt_tokens"] += resp["prompt_tokens"]

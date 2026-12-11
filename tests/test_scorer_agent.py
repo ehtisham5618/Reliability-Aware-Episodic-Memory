@@ -3,7 +3,6 @@ import json
 from rem.agent.graph import RunContext, build_graph, run_task
 from rem.baselines.conditions import MAIN, NO_MEMORY, OURS_HAND, PLAIN, XIONG
 from rem.corruption.inject import FUNCS, _rng, make_bank
-from rem.env.tasks import generate_splits
 from rem.llm.client import parse_json
 from rem.llm.fake import FakeLLM
 from rem.memory.schema import ground_truth_reliable
@@ -66,7 +65,6 @@ def test_policy_gate_and_revision():
 
 def test_revision_restores_reliability():
     from rem.agent.graph import _apply_corrections
-    from rem.memory.evidence import EVIDENCE
     n_rev = n_gate = 0
     for good in [e for e in V2 if e.family in ("config", "expense")]:
         bad = FUNCS["wrong_fact"](good, _rng(3, good.id, "wrong_fact"))
@@ -158,3 +156,14 @@ def test_textual_tool_call_fallback():
     assert json.loads(c[0]["arguments"]) == {"room": "Ash"}
     assert _textual_tool_calls('{"answer": "42"}', 0) == []
     assert _textual_tool_calls("no json here", 0) == []
+
+
+def test_cache_first_write_wins():
+    """Two identical requests that both missed the cache must end up with the same stored response."""
+    import tempfile
+    from pathlib import Path
+    from rem.llm.client import _Cache
+    c = _Cache(Path(tempfile.mkdtemp()) / "c.sqlite")
+    a = c.put("k", {"q": 1}, {"content": "first"})
+    b = c.put("k", {"q": 1}, {"content": "second"})
+    assert a == b == {"content": "first"} and c.get("k") == {"content": "first"}
