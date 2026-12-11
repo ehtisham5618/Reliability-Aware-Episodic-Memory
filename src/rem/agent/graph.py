@@ -46,7 +46,6 @@ class RunContext:
     max_attempts: int = 2
     xiong_stats: dict = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
-    rev_counter: int = 0
 
 
 class S(TypedDict, total=False):

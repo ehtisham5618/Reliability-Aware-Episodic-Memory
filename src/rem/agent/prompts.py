@@ -34,7 +34,3 @@ def fmt_traj(actions: list, observations: list) -> str:
     for a, o in zip(actions, observations):
         lines.append(f"- {a['tool']}({json.dumps(a.get('args') or {}, separators=(',', ':'))}) -> {o}")
     return "\n".join(lines) if lines else "(no actions)"
-
-
-def fmt_observations(actions: list, observations: list, turns_left: int) -> str:
-    return f"Observations:\n{fmt_traj(actions, observations)}\nTurns left: {turns_left}"

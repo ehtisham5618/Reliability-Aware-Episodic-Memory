@@ -13,18 +13,6 @@ from .world import CONFIG_KEYS, DEPARTMENTS, REGION_CODES, SERVICES, WORLD, FX_V
 
 TOOL_NAMES = ["kb_lookup", "calc", "fx_convert", "book_room", "config", "log_expense", "submit_answer", "help"]
 
-# Short descriptions the test-time agent sees (version agnostic, deliberately terse).
-TOOL_BRIEF = {
-    "kb_lookup": "kb_lookup(entity, field): company knowledge base; entity is a name, e.g. kb_lookup(entity='Maple', field='capacity'). Covers rooms, offices, services, departments.",
-    "calc": "calc(expression): arithmetic calculator.",
-    "fx_convert": "fx_convert(amount, src, dst): currency conversion at today's rate.",
-    "book_room": "book_room(...): book a meeting room. Signature changes between API versions.",
-    "config": "config(...): read/write service configuration. Keys changed between API versions.",
-    "log_expense": "log_expense(dept, amount_usd): record an expense in the ledger.",
-    "submit_answer": "submit_answer(answer): submit the final answer for question tasks.",
-    "help": "help(tool): exact signature of a tool for the current API version.",
-}
-
 HELP = {
     "v1": {
         "book_room": "book_room(room, date, slot) - room: room name; date: 'YYYY-MM-DD'; slot: 'morning'|'afternoon'.",

@@ -223,17 +223,6 @@ def render_results():
 
 
 # ---------------------------------------------------------------------------------- plots
-def _endlabels(ax, items):
-    """Direct labels at line ends, nudged apart to avoid collisions."""
-    items = sorted(items, key=lambda z: z[1])
-    ys, min_gap = [], 0.035
-    for _, y, _, _ in items:
-        y2 = max(y, ys[-1] + min_gap) if ys else y
-        ys.append(y2)
-    for (x, _, txt, col), y in zip(items, ys):
-        ax.annotate(txt, (x, y), xytext=(8, 0), textcoords="offset points", va="center", fontsize=8, color=INK2)
-
-
 def plot_success(succ):
     fig, axes = plt.subplots(1, 2, figsize=(13, 5), sharey=True, facecolor=SURF)
     for ax, mode in zip(axes, ("fixed", "growing")):
